@@ -69,6 +69,8 @@ const EXPERIENCES: Experience[] = [
   },
 ]
 
+type Group = { label: string; imgs: string[] }
+
 type Item = {
   id: string
   name: string
@@ -77,6 +79,9 @@ type Item = {
   status?: string
   detail: string
   imgs: string[]
+  captions?: string[]
+  note?: string
+  groups?: Group[]
   video?: string | null
   parts?: Item[]
 }
@@ -147,6 +152,13 @@ const PARTS: Item[] = [
   },
 ]
 
+// EOAT photos: put PNGs in /public/images/eoat/ named eoat-1-1.png, eoat-1-2.png, eoat-2-1.png ...
+// Edit the labels (part names) and the photo lists to match what you actually have.
+const EOAT_GROUPS: Group[] = [1, 2, 3, 4, 5].map(n => ({
+  label: `EOAT ${n} · Part name here`,
+  imgs: [1, 2, 3].map(k => `/images/eoat/eoat-${n}-${k}.png`),
+}))
+
 const PROJECTS: Item[] = [
   {
     id: 'tendon', name: 'Tendon-Driven Robotic Forearm & Hand',
@@ -154,7 +166,17 @@ const PROJECTS: Item[] = [
     status: 'In progress · Oct 2026 – Present',
     meta: 'SolidWorks · FEA · ESP32 · MATLAB · Python · Tendon routing · Underactuated design · Force sensing · Closed-loop grip control · Test fixture design · Backlash & repeatability analysis · Additive manufacturing',
     detail: 'An ongoing project to design a modular tendon-driven robotic forearm and hand with five servo actuators housed in the forearm and independently controlled fingers. Each long finger has three joints but a single flexion tendon, so motion is coordinated by tendon routing, joint stiffness, mechanical stops, elastic return bands, and contact with the object. This keeps the hand anthropomorphic without a motor per joint, and it makes the tendon transmission the central design problem: routing paths, PTFE guides, spool geometry, and tendon pretension determine how much force and travel actually reach the fingertip, and lost motion from tendon stretch, joint clearance, and friction has to be designed out rather than tuned around. The forearm is designed as a serviceable product, with removable servo spools, adjustable tendon pretension, accessible fasteners, replaceable tendons and joint pins, and a removable electronics cover. Control runs on an ESP32 driving a PCA9685 PWM board from a dedicated servo supply with a shared ground, with calibrated open and closed limits per finger, rate-limited coordinated motion, and four programmed grasps: power, pinch, tripod, and hook.\n\nThe hand closes the loop with fingertip force sensing. A force-sensitive sensor in the thumb or index fingertip is filtered and calibrated against known masses, then used to detect contact and stop tendon tightening once the object is secured, so the hand adapts its grip to the object instead of crushing it. I am comparing open-loop and force-limited grasps on the same objects to measure what the feedback actually improves, and treating the sensor honestly as contact and grip feedback rather than a precision force gauge unless the calibration supports more.\n\nTo back the design with data, I am also building a compact joint characterization rig: a printed test jig with an interchangeable servo mount, a printed output arm, an adjustable mechanical load, and an AS5600 magnetic angle sensor reading the true output angle. An automated sweep commands positions in fixed increments in both directions and logs commanded versus measured angle to CSV for analysis in Python. The rig is used to quantify backlash, positioning error, step response, and repeatability of the actuators before they are committed to the hand, so actuator and transmission decisions are backed by measurements rather than assumptions.\n\nThe hand is being validated through iterative prototyping, grasp testing, and transmission-performance evaluation, with FEA on load-bearing components. Design targets include a closing time under 2 seconds, holding a 250 g object for 10 seconds, at least 80% success over 20 grasp attempts on three objects, 20 consecutive open-close cycles, and a tendon replacement time under 10 minutes. Measured results, CAD renders, and test footage will be added here as testing progresses.',
-    imgs: ['/images/finger.jpeg'],
+    imgs: ['/images/finger.jpeg', '/images/finger1.png', '/images/finger2.png'],
+    captions: ['', 'v1 · Pointer finger', 'v1 · Hand assembly (in progress)'],
+  },
+  {
+    id: 'eoat', name: 'Die Casting EOAT',
+    line: 'Five pneumatic clamping tools for sawing aluminum die castings, 10–15 lb saved per tool',
+    meta: 'SolidWorks · FEA · ABB RobotStudio · Pneumatics · Sensing · Bolted assembly · Weight optimization',
+    detail: 'Designed five end-of-arm tools at Linamar, one for each of five different aluminum die cast parts, that let a robot hold a casting rigidly while a saw cuts it. Sawing puts real load and vibration into the part, so the casting has to stay put in the clamps or the cut goes out of tolerance. Each tool also had to stay light enough for the robot payload, cheap to build, and able to fit and move inside the cell.\n\nThe tooling is aluminum and fastened entirely with bolts, a deliberate decision. It reduced cost and avoided welding, and welding aluminum also produces a chemical byproduct that I wanted out of the build. A bolted assembly is also easier to modify when a customer asks for a change.\n\nClamping was the central trade-off. I iterated between hydraulic and pneumatic clamping and settled on pneumatics, then sourced a pneumatic system able to hold an aluminum casting through a saw cut, with over 1,000 lb of clamping force. Clamping force is air pressure times piston area, so meeting it came down to cylinder size and mechanism, not just supply pressure. I also helped with the pneumatic layout, deciding how air is routed to the valves so all the clamps close at the same time, since a clamp that closes early can push or shift the casting before the others engage.\n\nI made the sensing decisions for each tool: how to detect when a clamp is on or off and when it is down or up, with each state sending a signal, plus an inductive sensor to detect part presence so the system knows a casting is in the tool before it clamps.\n\nThe design went through several rounds of customer requests, including a requirement for a certain kind of pneumatic system. EOAT 4 is a good example. The part comes in a left-hand and a right-hand version, and I first designed one EOAT to pick up both at the same time. That interfered with the nest and other tooling around it, so it was split into two EOATs, one for each hand.\n\nI ran FEA on the various clamps and on the base plate to confirm they held under clamping and cutting loads and to find material I could remove, which, together with weight calculations and optimization, saved roughly 10–15 lb per EOAT. I designed a frame to hold the tooling and distribute its weight, and used ABB RobotStudio to check how each tool looked on the robot and in the cell before anything was built.',
+    imgs: [],
+    note: 'For privacy reasons, photos of the customers\' parts being clamped can\'t be shown, so these galleries show the tooling only.',
+    groups: EOAT_GROUPS,
   },
   {
     id: 'vex', name: 'Autonomous VEX Retrieval Bot',
@@ -238,11 +260,12 @@ function Back({ label, onClick }: { label: string; onClick: () => void }) {
   )
 }
 
-function Gallery({ imgs, alt }: { imgs: string[]; alt: string }) {
+function Gallery({ imgs, alt, captions }: { imgs: string[]; alt: string; captions?: string[] }) {
   const [i, setI] = useState(0)
   const [bad, setBad] = useState<Set<number>>(new Set())
   if (!imgs.length) return null
   const step = (d: number) => setI(n => (n + d + imgs.length) % imgs.length)
+  const caption = captions?.[i]
   return (
     <div className="mb-10">
       <div className="overflow-hidden bg-[#211f1a]">
@@ -252,12 +275,13 @@ function Gallery({ imgs, alt }: { imgs: string[]; alt: string }) {
           <img
             key={i}
             src={imgs[i]}
-            alt={`${alt} ${i + 1}`}
+            alt={caption || `${alt} ${i + 1}`}
             className="fade block h-auto w-full"
             onError={() => setBad(prev => new Set(prev).add(i))}
           />
         )}
       </div>
+      {caption && <p className={`mt-3 text-[12px] ${muted}`} style={S}>{caption}</p>}
       {imgs.length > 1 && (
         <div className={`mt-3 flex items-center justify-between text-[12px] ${muted}`} style={S}>
           <button onClick={() => step(-1)} className="transition-colors hover:text-[#ece6d8]">← Prev</button>
@@ -275,7 +299,7 @@ function Detail({ item }: { item: Item }) {
       <h1 className="mb-2 text-[38px] font-light leading-[1.1] tracking-tight" style={D}>{item.name}</h1>
       {item.status && <p className={`mb-1 text-[12px] uppercase tracking-[0.16em] ${muted}`} style={S}>{item.status}</p>}
       {item.meta && <p className={`mb-10 text-[13px] ${muted}`} style={S}>{item.meta}</p>}
-      <Gallery key={item.id} imgs={item.imgs} alt={item.name} />
+      <Gallery key={item.id} imgs={item.imgs} alt={item.name} captions={item.captions} />
       {item.video && (
         <div className="mb-10 aspect-video">
           <iframe
@@ -289,6 +313,17 @@ function Detail({ item }: { item: Item }) {
         </div>
       )}
       <p className="whitespace-pre-line text-[14px] font-light leading-[1.8] text-[#c9c3b4]" style={S}>{item.detail}</p>
+      {item.groups && (
+        <div className="mt-14">
+          {item.note && <p className={`mb-8 text-[12px] italic ${muted}`} style={S}>{item.note}</p>}
+          {item.groups.map(g => (
+            <div key={g.label}>
+              <p className={`mb-3 text-[11px] uppercase tracking-[0.16em] ${muted}`} style={S}>{g.label}</p>
+              <Gallery imgs={g.imgs} alt={g.label} />
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
