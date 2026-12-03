@@ -152,12 +152,14 @@ const PARTS: Item[] = [
   },
 ]
 
-// EOAT photos: put PNGs in /public/images/eoat/ named eoat-1-1.png, eoat-1-2.png, eoat-2-1.png ...
-// Edit the labels (part names) and the photo lists to match what you actually have.
-const EOAT_GROUPS: Group[] = [1, 2, 3, 4, 5].map(n => ({
-  label: `EOAT ${n} · Part name here`,
-  imgs: [1, 2, 3].map(k => `/images/eoat/eoat-${n}-${k}.png`),
-}))
+// EOAT photos live in /public/eoat/
+const EOAT_GROUPS: Group[] = [
+  { label: 'EOAT 1', imgs: ['/eoat/eoat-1-1.png', '/eoat/eoat-1-2.png'] },
+  { label: 'EOAT 2', imgs: ['/eoat/eoat-2-1.png', '/eoat/eoat-2-2.png'] },
+  { label: 'EOAT 3', imgs: ['/eoat/eoat-3-1.png', '/eoat/eoat-3-3.png'] },
+  { label: 'EOAT 4', imgs: ['/eoat/eoat-4-1.png', '/eoat/eoat-4-2.png'] },
+  { label: 'EOAT 5', imgs: ['/eoat/eoat-5-1.png', '/eoat/eoat-5-2.png'] },
+]
 
 const PROJECTS: Item[] = [
   {
