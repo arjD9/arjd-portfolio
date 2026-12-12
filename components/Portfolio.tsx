@@ -69,7 +69,8 @@ const EXPERIENCES: Experience[] = [
   },
 ]
 
-type Group = { label: string; imgs: string[] }
+type Group = { label: string; imgs: string[]; captions?: string[] }
+type Block = { title: string; imgs: string[]; captions?: string[]; text: string }
 
 type Item = {
   id: string
@@ -82,6 +83,7 @@ type Item = {
   captions?: string[]
   note?: string
   groups?: Group[]
+  blocks?: Block[]
   video?: string | null
   parts?: Item[]
 }
@@ -161,6 +163,65 @@ const EOAT_GROUPS: Group[] = [
   { label: 'EOAT 5', imgs: ['/eoat/eoat-5-1.png', '/eoat/eoat-5-2.png'] },
 ]
 
+// Reject slide photos live in /public/slide/ (v1-01.png ... v1-14.png, v2-01.png ... v2-15.png)
+const REJ = (v: string, from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => `/slide/${v}-${String(from + i).padStart(2, '0')}.png`)
+
+const REJECT_BLOCKS: Block[] = [
+  {
+    title: 'v1 · Frame',
+    imgs: REJ('v1', 1, 4),
+    captions: ['v1 · Frame (weldment)', 'v1 · Frame (weldment)', 'v1 · Frame (weldment)', 'v1 · Frame (weldment)'],
+    text: 'The slide sits on a frame that holds it up at the end of the conveyors. I modelled it using weldments, as a welded steel frame with base plates at the feet and mounting tabs at the top that the slide attaches to.',
+  },
+  {
+    title: 'v1 · Curved chute slide',
+    imgs: REJ('v1', 5, 9),
+    captions: ['v1 · Base sheet and side walls', 'v1 · Curved chutes', 'v1 · Chute layout, top view', 'v1 · Chute layout, front view', 'v1 · Base sheet, underside'],
+    text: 'The first slide took parts from the EOAT and funnelled them onto four conveyors through curved chutes. The chutes were formed from sheet metal and welded onto a sheet metal base, which attached to the frame. The curves guide each part sideways into its own lane. This design assumed the EOAT could drop three parts at once, one per gripper.\n\nThe welded construction was also a concern. The sheet would see wear from parts sliding over it, and if anything went wrong we would have had to reweld a new sheet.',
+  },
+  {
+    title: 'v1 · Assembly',
+    imgs: REJ('v1', 10, 14),
+    captions: ['v1 · Assembly with EOAT and conveyors', 'v1 · Assembly with EOAT and conveyors', 'v1 · Frame and assembly', 'v1 · Side view', 'v1 · Top view with EOAT grippers'],
+    text: 'In the assembly the slide sits under the EOAT at the head of the four conveyors. This is where the problem showed up. The EOAT has three grippers but there are four chutes, so dropping three parts at once always loads the centre harder than the rest. The process always ended with an uneven number of parts in each chute, which added cycle time.',
+  },
+  {
+    title: 'Changing the process',
+    imgs: [],
+    text: 'Rather than patch the slide, I worked with automation and a designer to change the process. Instead of dropping three parts every cycle, the EOAT now alternates between 3, 2 and 1 part drops over a set of 4 cycles, so after those 4 cycles the number of parts in each chute is balanced. This reduces cycle time and keeps the chutes even, and it is what the version 2 slide was designed around.',
+  },
+  {
+    title: 'v2 · Frame',
+    imgs: REJ('v2', 1, 3),
+    captions: ['v2 · Frame (weldment)', 'v2 · Frame (weldment)', 'v2 · Frame (weldment)'],
+    text: 'The version 2 frame is again a weldment that holds the slide up at the head of the conveyors.',
+  },
+  {
+    title: 'v2 · Base sheet and side sheets',
+    imgs: REJ('v2', 4, 8),
+    captions: ['v2 · Base sheet with side sheets', 'v2 · Base sheet with wedges', 'v2 · Base sheet, top view', 'v2 · Chute layout, front view', 'v2 · Base sheet, underside'],
+    text: 'Version 2 replaced the curved chutes with straight chutes on the sides. The side sheets are plasma nitrided to protect the surface from wear, which addressed the main concern with version 1. I ran FEA on the base sheet to see how much load it could take and to validate it against cyclic stress, since it sees repeated drops.',
+  },
+  {
+    title: 'v2 · Wedges',
+    imgs: REJ('v2', 9, 10),
+    captions: ['v2 · Wedge', 'v2 · Wedge, side view'],
+    text: 'In the middle, the curved chutes became triangle wedges that bolt onto the base sheet. This is the main maintenance change. Instead of welding sheet metal onto sheet metal, if a wedge wears or something goes wrong you replace the wedge and the process continues, with no rewelding. I ran FEA on the wedges to check bending and other loading.',
+  },
+  {
+    title: 'v2 · Assembly',
+    imgs: REJ('v2', 11, 15),
+    captions: ['v2 · Assembly with EOAT and conveyors', 'v2 · Assembly with EOAT and conveyors', 'v2 · Frame and assembly', 'v2 · Side view', 'v2 · Front view with EOAT grippers'],
+    text: 'In the assembly the slide sits under the EOAT at the head of the four conveyors, working with the 3, 2, 1 drop pattern so the four chutes finish each set of four cycles with an even number of parts.',
+  },
+  {
+    title: 'Design and documentation',
+    imgs: [],
+    text: 'I modelled the frame using weldments in CAD, along with the sheet, the wedges and the full assembly, and produced the technical drawings. I handled the project from concept through to drawings.',
+  },
+]
+
 const PROJECTS: Item[] = [
   {
     id: 'tendon', name: 'Tendon-Driven Robotic Forearm & Hand',
@@ -179,6 +240,14 @@ const PROJECTS: Item[] = [
     imgs: [],
     note: 'For privacy reasons, photos of the customers\' parts being clamped can\'t be shown, so these galleries show the tooling only.',
     groups: EOAT_GROUPS,
+  },
+  {
+    id: 'reject', name: 'Reject Slide Conveyor',
+    line: 'Slide that funnels rejected parts from a 3-gripper EOAT onto four conveyors, redesigned for even loading and easy repair',
+    meta: 'SolidWorks · Weldments · Sheet metal · FEA · Cyclic stress · Plasma nitriding · Process design · Technical drawings',
+    detail: 'When a part is rejected, the end-of-arm tool has to deliver it onto one of four separate conveyors. I designed the slide that takes parts from the EOAT and funnels them into those conveyors, and owned the project from concept through the frame, the sheet and wedge parts, the assembly, and the technical drawings. It went through two versions. Version 1 exposed a flaw in how parts were being distributed, which led to a change in the process itself and to a mechanical redesign in version 2. Each stage is broken down below, with photos first and the explanation after.',
+    imgs: [],
+    blocks: REJECT_BLOCKS,
   },
   {
     id: 'vex', name: 'Autonomous VEX Retrieval Bot',
@@ -321,8 +390,19 @@ function Detail({ item }: { item: Item }) {
           {item.groups.map(g => (
             <div key={g.label}>
               <p className={`mb-3 text-[11px] uppercase tracking-[0.16em] ${muted}`} style={S}>{g.label}</p>
-              <Gallery imgs={g.imgs} alt={g.label} />
+              <Gallery imgs={g.imgs} alt={g.label} captions={g.captions} />
             </div>
+          ))}
+        </div>
+      )}
+      {item.blocks && (
+        <div className="mt-16">
+          {item.blocks.map(b => (
+            <section key={b.title} className="mb-16">
+              <h2 className="mb-5 text-[24px] font-normal leading-tight" style={D}>{b.title}</h2>
+              <Gallery imgs={b.imgs} alt={b.title} captions={b.captions} />
+              <p className="whitespace-pre-line text-[14px] font-light leading-[1.8] text-[#c9c3b4]" style={S}>{b.text}</p>
+            </section>
           ))}
         </div>
       )}
