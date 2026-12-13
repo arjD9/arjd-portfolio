@@ -252,6 +252,7 @@ const PROJECTS: Item[] = [
     meta: 'SolidWorks · Weldments · Sheet metal · FEA · Cyclic stress · Plasma nitriding · Process design · Technical drawings',
     detail: 'When a part is rejected, it cannot continue down the line. It has to be taken out of the process and sorted onto one of four separate conveyors, and the end-of-arm tool that carries the parts has three grippers. The reject slide is the piece of hardware in between. It takes parts released by the EOAT and funnels them into the four conveyors.\n\nI designed the slide and owned the project from concept through the frame, the sheet and wedge parts, the full assembly, and the technical drawings. It went through two versions. The first one worked on the assumption that the EOAT could drop three parts at once, and that assumption turned out to be wrong in a way that no change to the slide alone could fix. That led to a change in the process itself, worked out with automation and a designer, and to a mechanical redesign in version 2 that is simpler, protected against wear, and quick to repair.\n\nEach stage is broken down below, with the photos first and the explanation underneath.',
     imgs: [],
+    note: 'For privacy reasons, the customers\' parts can\'t be shown, so the images here show the slide, frame and tooling only.',
     blocks: REJECT_BLOCKS,
   },
   {
@@ -294,6 +295,19 @@ const PROJECTS: Item[] = [
   },
 ]
 
+// Cover image for each project tile on the Projects page. Change any of these to the photo you like best.
+const COVERS: Record<string, string> = {
+  tendon: '/images/finger1.png',
+  eoat: '/eoat/eoat-1-1.png',
+  reject: '/slide/v2-11.png',
+  vex: '/images/vex-01.jpg',
+  cart: '/images/cart-01.jpg',
+  gauge: '/images/runout-01.jpeg',
+  stairs: '/images/stairs-01.jpg',
+  parts: '/images/prints/tempsensor-01.jpg',
+}
+const cover = (p: Item) => COVERS[p.id] ?? p.imgs[0]
+
 const TOOLKIT = 'SolidWorks (Weldments, Sheet Metal, PDM, FEA), Fusion 360, Onshape, AutoCAD, Inventor, GD&T, DFMA, Machining, FDM/SLA, Fixture Design, Python, MATLAB, C/C++ (ESP32), Linux, Git, STM32, ROS'
 const INTERESTS = 'Robotics, rocketry, manufacturing, triathlon, golf, lifting, photography'
 
@@ -314,11 +328,12 @@ const PRS = [
   ['10K', '42:00'],
   ['Half marathon', '1:31'],
   ['Marathon', '3:14'],
+  ['IRONMAN 70.3', '5:42'],
 ]
 
 const RACING = [
-  ['IRONMAN 70.3 La Quinta', 'December 6, 2026', 'Next race'],
-  ['IRONMAN Barcelona 140.6', '2027', 'Training for'],
+  ['IRONMAN Barcelona 140.6', 'October 3, 2027', 'Next race'],
+  ['IRONMAN 70.3 La Quinta', 'December 6, 2026', 'Finished · 5:42'],
 ]
 
 type Section = 'home' | 'about' | 'projects' | 'training'
@@ -326,6 +341,7 @@ type Section = 'home' | 'about' | 'projects' | 'training'
 /* ─── SMALL PIECES ──────────────────────────────────────────── */
 
 const muted = 'text-[#8f897a]'
+const boxCls = 'border border-[#ece6d8]/20 px-4 py-2 transition-colors duration-200 hover:border-[#ece6d8]/60 hover:bg-[#ece6d8]/[0.05]'
 const linkCls = 'underline decoration-[#ece6d8]/15 underline-offset-[5px] transition-colors duration-200 hover:decoration-[#ece6d8]/60'
 
 function Back({ label, onClick }: { label: string; onClick: () => void }) {
@@ -338,31 +354,46 @@ function Back({ label, onClick }: { label: string; onClick: () => void }) {
 
 function Gallery({ imgs, alt, captions }: { imgs: string[]; alt: string; captions?: string[] }) {
   const [i, setI] = useState(0)
-  const [bad, setBad] = useState<Set<number>>(new Set())
+  const [bad, setBad] = useState<Set<string>>(new Set())
   if (!imgs.length) return null
-  const step = (d: number) => setI(n => (n + d + imgs.length) % imgs.length)
+  const n = imgs.length
+  const step = (d: number) => setI(c => (c + d + n) % n)
   const caption = captions?.[i]
+  // The frame has a fixed shape so the page never changes height when the photo changes. The current photo and
+  // its neighbours stay mounted, so switching is a crossfade between photos that are already loaded.
+  const near = new Set([i, (i + 1) % n, (i - 1 + n) % n])
   return (
     <div className="mb-10">
-      <div className="overflow-hidden bg-[#211f1a]">
-        {bad.has(i) ? (
-          <div className={`flex h-48 w-full items-center justify-center text-[12px] ${muted}`} style={S}>Photo not found</div>
-        ) : (
-          <img
-            key={i}
-            src={imgs[i]}
-            alt={caption || `${alt} ${i + 1}`}
-            className="fade block h-auto w-full"
-            onError={() => setBad(prev => new Set(prev).add(i))}
-          />
-        )}
+      <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#ece6d8]/10 bg-[#10100f]">
+        {imgs.map((src, k) => {
+          if (!near.has(k)) return null
+          const active = k === i
+          if (bad.has(src)) {
+            return active ? (
+              <div key={k} className={`absolute inset-0 flex items-center justify-center text-[12px] ${muted}`} style={S}>Photo not found</div>
+            ) : null
+          }
+          return (
+            <img
+              key={k}
+              src={src}
+              alt={active ? (caption || `${alt} ${k + 1}`) : ''}
+              aria-hidden={!active}
+              decoding="async"
+              draggable={false}
+              className="absolute inset-0 h-full w-full select-none object-contain transition-opacity duration-300 ease-out"
+              style={{ opacity: active ? 1 : 0 }}
+              onError={() => setBad(prev => new Set(prev).add(src))}
+            />
+          )
+        })}
       </div>
-      {caption && <p className={`mt-3 text-[12px] ${muted}`} style={S}>{caption}</p>}
-      {imgs.length > 1 && (
+      {captions && <p className={`mt-3 min-h-[18px] text-[12px] ${muted}`} style={S}>{caption}</p>}
+      {n > 1 && (
         <div className={`mt-3 flex items-center justify-between text-[12px] ${muted}`} style={S}>
-          <button onClick={() => step(-1)} className="transition-colors hover:text-[#ece6d8]">← Prev</button>
-          <span>{i + 1} / {imgs.length}</span>
-          <button onClick={() => step(1)} className="transition-colors hover:text-[#ece6d8]">Next →</button>
+          <button type="button" onClick={() => step(-1)} className="transition-colors hover:text-[#ece6d8]">← Prev</button>
+          <span>{i + 1} / {n}</span>
+          <button type="button" onClick={() => step(1)} className="transition-colors hover:text-[#ece6d8]">Next →</button>
         </div>
       )}
     </div>
@@ -402,6 +433,7 @@ function Detail({ item }: { item: Item }) {
       )}
       {item.blocks && (
         <div className="mt-16">
+          {item.note && <p className={`mb-12 text-[12px] italic ${muted}`} style={S}>{item.note}</p>}
           {item.blocks.map(b => (
             <section key={b.title} className="mb-16">
               <h2 className="mb-5 text-[24px] font-normal leading-tight" style={D}>{b.title}</h2>
@@ -457,13 +489,13 @@ function Home({ go }: { go: (s: Section) => void }) {
         })}
       </div>
 
-      <nav className="flex flex-wrap gap-x-8 gap-y-2 text-[14px] font-light" style={S}>
-        <button onClick={() => go('about')} className={linkCls}>About</button>
-        <button onClick={() => go('projects')} className={linkCls}>Projects</button>
-        <button onClick={() => go('training')} className={linkCls}>Training</button>
-        <a href={RESUME} target="_blank" rel="noreferrer" className={linkCls}>Resume</a>
-        <a href={LINKEDIN} target="_blank" rel="noreferrer" className={linkCls}>LinkedIn</a>
-        <a href={`mailto:${EMAIL}`} className={linkCls}>Email</a>
+      <nav className="flex flex-wrap gap-3 text-[13px] font-light" style={S}>
+        <button onClick={() => go('about')} className={boxCls}>About</button>
+        <button onClick={() => go('projects')} className={boxCls}>Projects</button>
+        <button onClick={() => go('training')} className={boxCls}>Training</button>
+        <a href={RESUME} target="_blank" rel="noreferrer" className={boxCls}>Resume</a>
+        <a href={LINKEDIN} target="_blank" rel="noreferrer" className={boxCls}>LinkedIn</a>
+        <a href={`mailto:${EMAIL}`} className={boxCls}>Email</a>
       </nav>
     </div>
   )
@@ -508,6 +540,10 @@ function About({ go }: { go: (s: Section) => void }) {
 
 /* ─── PROJECTS ──────────────────────────────────────────────── */
 
+function Narrow({ children }: { children: React.ReactNode }) {
+  return <div className="max-w-[640px]">{children}</div>
+}
+
 function Projects({ go }: { go: (s: Section) => void }) {
   const [project, setProject] = useState<Item | null>(null)
   const [part, setPart] = useState<Item | null>(null)
@@ -516,10 +552,10 @@ function Projects({ go }: { go: (s: Section) => void }) {
   // Level 3: a single part
   if (project && part) {
     return (
-      <div>
+      <Narrow>
         <Back label={project.name} onClick={() => { setPart(null); top() }} />
         <Detail item={part} />
-      </div>
+      </Narrow>
     )
   }
 
@@ -527,54 +563,60 @@ function Projects({ go }: { go: (s: Section) => void }) {
   if (project) {
     if (project.parts) {
       return (
-        <div className="fade">
-          <Back label="Projects" onClick={() => { setProject(null); top() }} />
-          <h1 className="mb-4 text-[38px] font-light leading-[1.1] tracking-tight" style={D}>{project.name}</h1>
-          {project.meta && <p className={`mb-6 text-[13px] ${muted}`} style={S}>{project.meta}</p>}
-          <p className="mb-14 max-w-[520px] text-[14px] font-light leading-[1.8] text-[#c9c3b4]" style={S}>{project.detail}</p>
-          <div className="grid grid-cols-2 gap-x-5 gap-y-9">
-            {project.parts.map(p => (
-              <button key={p.id} onClick={() => { setPart(p); top() }} className="group text-left">
-                <div className="mb-3 aspect-[4/3] overflow-hidden bg-[#211f1a]">
-                  <img
-                    src={p.imgs[0]}
-                    alt={p.name}
-                    className="h-full w-full object-cover transition-opacity duration-300 group-hover:opacity-80"
-                    onError={e => { e.currentTarget.style.display = 'none' }}
-                  />
-                </div>
-                <p className="text-[18px] font-normal leading-tight" style={D}>{p.name}</p>
-                <p className={`mt-0.5 text-[12px] font-light ${muted}`} style={S}>{p.line}</p>
-              </button>
-            ))}
+        <Narrow>
+          <div className="fade">
+            <Back label="Projects" onClick={() => { setProject(null); top() }} />
+            <h1 className="mb-4 text-[38px] font-light leading-[1.1] tracking-tight" style={D}>{project.name}</h1>
+            {project.meta && <p className={`mb-6 text-[13px] ${muted}`} style={S}>{project.meta}</p>}
+            <p className="mb-14 max-w-[520px] text-[14px] font-light leading-[1.8] text-[#c9c3b4]" style={S}>{project.detail}</p>
+            <div className="grid grid-cols-2 gap-x-5 gap-y-9">
+              {project.parts.map(p => (
+                <button key={p.id} onClick={() => { setPart(p); top() }} className="group self-start text-left">
+                  <div className="mb-3 aspect-square overflow-hidden border border-[#ece6d8]/10 bg-[#10100f] transition-colors duration-300 group-hover:border-[#ece6d8]/40">
+                    <img
+                      src={p.imgs[0]}
+                      alt={p.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      onError={e => { e.currentTarget.style.display = 'none' }}
+                    />
+                  </div>
+                  <p className="text-[18px] font-normal leading-tight" style={D}>{p.name}</p>
+                  <p className={`mt-0.5 text-[12px] font-light ${muted}`} style={S}>{p.line}</p>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        </Narrow>
       )
     }
     return (
-      <div>
+      <Narrow>
         <Back label="Projects" onClick={() => { setProject(null); top() }} />
         <Detail item={project} />
-      </div>
+      </Narrow>
     )
   }
 
-  // Level 1: list
+  // Level 1: gallery of project tiles
   return (
     <div className="fade">
       <Back label="Arjun Dindigal" onClick={() => go('home')} />
       <h1 className="mb-12 text-[38px] font-light leading-[1.1] tracking-tight" style={D}>Projects</h1>
-      <div>
+      <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3">
         {PROJECTS.map(p => (
-          <button
-            key={p.id}
-            onClick={() => { setProject(p); top() }}
-            className="group block w-full py-3 text-left"
-          >
-            <span className="block text-[22px] font-normal leading-tight transition-opacity duration-200 group-hover:opacity-50" style={D}>{p.name}</span>
-            <span className={`block text-[12px] font-light ${muted}`} style={S}>
-              {p.status ? `${p.status} · ` : ''}{p.line}
-            </span>
+          <button key={p.id} onClick={() => { setProject(p); top() }} className="group self-start text-left">
+            <div className="mb-3 aspect-square overflow-hidden border border-[#ece6d8]/10 bg-[#10100f] transition-colors duration-300 group-hover:border-[#ece6d8]/40">
+              <img
+                src={cover(p)}
+                alt={p.name}
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                onError={e => { e.currentTarget.style.display = 'none' }}
+              />
+            </div>
+            <p className="text-[18px] font-normal leading-tight" style={D}>{p.name}</p>
+            {p.status && <p className={`mt-0.5 text-[11px] uppercase tracking-[0.14em] ${muted}`} style={S}>{p.status.split(' · ')[0]}</p>}
           </button>
         ))}
       </div>
@@ -684,18 +726,18 @@ export default function Portfolio() {
   const go = (s: Section) => { setSection(s); window.scrollTo({ top: 0 }) }
 
   return (
-    <div className={`${display.variable} ${sans.variable} min-h-screen bg-[#14130f] text-[#ece6d8] antialiased`}>
+    <div className={`${display.variable} ${sans.variable} min-h-screen bg-[#0a0a09] text-[#ece6d8] antialiased`}>
       <style>{`
         @keyframes fadeUp { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
         .fade { animation: fadeUp .5s ease both }
-        ::selection { background: #ece6d8; color: #14130f }
+        ::selection { background: #ece6d8; color: #0a0a09 }
       `}</style>
-      <main className="relative z-10 mx-auto flex min-h-screen max-w-[640px] flex-col px-6 pb-12 pt-24 md:pt-32">
+      <main className="relative z-10 mx-auto flex min-h-screen max-w-[960px] flex-col px-6 pb-12 pt-24 md:pt-32">
         <div className="flex-1">
-          {section === 'home' && <Home key="home" go={go} />}
-          {section === 'about' && <About key="about" go={go} />}
+          {section === 'home' && <Narrow><Home key="home" go={go} /></Narrow>}
+          {section === 'about' && <Narrow><About key="about" go={go} /></Narrow>}
           {section === 'projects' && <Projects key="projects" go={go} />}
-          {section === 'training' && <Training key="training" go={go} />}
+          {section === 'training' && <Narrow><Training key="training" go={go} /></Narrow>}
         </div>
         <footer className={`mt-24 text-[11px] font-light ${muted}`} style={S}>© 2026 Arjun Dindigal</footer>
       </main>
