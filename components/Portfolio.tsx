@@ -359,18 +359,18 @@ function Gallery({ imgs, alt, captions }: { imgs: string[]; alt: string; caption
   const n = imgs.length
   const step = (d: number) => setI(c => (c + d + n) % n)
   const caption = captions?.[i]
-  // The frame has a fixed shape so the page never changes height when the photo changes. The current photo and
+  // The frame is invisible and has a fixed shape so the page never changes height when the photo changes; the outline is on the photo itself so it hugs the image exactly. The current photo and
   // its neighbours stay mounted, so switching is a crossfade between photos that are already loaded.
   const near = new Set([i, (i + 1) % n, (i - 1 + n) % n])
   return (
     <div className="mb-10">
-      <div className="relative aspect-[4/3] w-full overflow-hidden border border-[#ece6d8]/10 bg-[#10100f]">
+      <div className="relative aspect-[4/3] w-full">
         {imgs.map((src, k) => {
           if (!near.has(k)) return null
           const active = k === i
           if (bad.has(src)) {
             return active ? (
-              <div key={k} className={`absolute inset-0 flex items-center justify-center text-[12px] ${muted}`} style={S}>Photo not found</div>
+              <div key={k} className={`absolute inset-0 flex items-center justify-center border border-[#ece6d8]/10 text-[12px] ${muted}`} style={S}>Photo not found</div>
             ) : null
           }
           return (
@@ -381,7 +381,7 @@ function Gallery({ imgs, alt, captions }: { imgs: string[]; alt: string; caption
               aria-hidden={!active}
               decoding="async"
               draggable={false}
-              className="absolute inset-0 h-full w-full select-none object-contain transition-opacity duration-300 ease-out"
+              className="absolute inset-0 m-auto h-auto max-h-full w-auto max-w-full select-none border border-[#ece6d8]/10 transition-opacity duration-300 ease-out"
               style={{ opacity: active ? 1 : 0 }}
               onError={() => setBad(prev => new Set(prev).add(src))}
             />
@@ -541,7 +541,7 @@ function About({ go }: { go: (s: Section) => void }) {
 /* ─── PROJECTS ──────────────────────────────────────────────── */
 
 function Narrow({ children }: { children: React.ReactNode }) {
-  return <div className="max-w-[640px]">{children}</div>
+  return <div className="mx-auto max-w-[640px]">{children}</div>
 }
 
 function Projects({ go }: { go: (s: Section) => void }) {
