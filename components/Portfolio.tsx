@@ -341,7 +341,7 @@ type Section = 'home' | 'about' | 'projects' | 'training'
 /* ─── SMALL PIECES ──────────────────────────────────────────── */
 
 const muted = 'text-[#8f897a]'
-const boxCls = 'border border-[#ece6d8]/20 px-4 py-2 transition-colors duration-200 hover:border-[#ece6d8]/60 hover:bg-[#ece6d8]/[0.05]'
+const boxCls = 'rounded-xl border border-[#ece6d8]/20 px-4 py-2 transition-colors duration-200 hover:border-[#ece6d8]/60 hover:bg-[#ece6d8]/[0.05]'
 const linkCls = 'underline decoration-[#ece6d8]/15 underline-offset-[5px] transition-colors duration-200 hover:decoration-[#ece6d8]/60'
 
 function Back({ label, onClick }: { label: string; onClick: () => void }) {
@@ -370,7 +370,7 @@ function Gallery({ imgs, alt, captions }: { imgs: string[]; alt: string; caption
           const active = k === i
           if (bad.has(src)) {
             return active ? (
-              <div key={k} className={`absolute inset-0 flex items-center justify-center border border-[#ece6d8]/10 text-[12px] ${muted}`} style={S}>Photo not found</div>
+              <div key={k} className={`absolute inset-0 flex items-center justify-center rounded-xl border border-[#ece6d8]/10 text-[12px] ${muted}`} style={S}>Photo not found</div>
             ) : null
           }
           return (
@@ -381,7 +381,7 @@ function Gallery({ imgs, alt, captions }: { imgs: string[]; alt: string; caption
               aria-hidden={!active}
               decoding="async"
               draggable={false}
-              className="absolute inset-0 m-auto h-auto max-h-full w-auto max-w-full select-none border border-[#ece6d8]/10 transition-opacity duration-300 ease-out"
+              className="absolute inset-0 m-auto h-auto max-h-full w-auto max-w-full select-none rounded-xl border border-[#ece6d8]/10 transition-opacity duration-300 ease-out"
               style={{ opacity: active ? 1 : 0 }}
               onError={() => setBad(prev => new Set(prev).add(src))}
             />
@@ -572,7 +572,7 @@ function Projects({ go }: { go: (s: Section) => void }) {
             <div className="grid grid-cols-2 gap-x-5 gap-y-9">
               {project.parts.map(p => (
                 <button key={p.id} onClick={() => { setPart(p); top() }} className="group self-start text-left">
-                  <div className="mb-3 aspect-square overflow-hidden border border-[#ece6d8]/10 bg-[#10100f] transition-colors duration-300 group-hover:border-[#ece6d8]/40">
+                  <div className="mb-3 aspect-square overflow-hidden rounded-xl border border-[#ece6d8]/10 bg-[#10100f] transition-colors duration-300 group-hover:border-[#ece6d8]/40">
                     <img
                       src={p.imgs[0]}
                       alt={p.name}
@@ -606,7 +606,7 @@ function Projects({ go }: { go: (s: Section) => void }) {
       <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3">
         {PROJECTS.map(p => (
           <button key={p.id} onClick={() => { setProject(p); top() }} className="group self-start text-left">
-            <div className="mb-3 aspect-square overflow-hidden border border-[#ece6d8]/10 bg-[#10100f] transition-colors duration-300 group-hover:border-[#ece6d8]/40">
+            <div className="mb-3 aspect-square overflow-hidden rounded-xl border border-[#ece6d8]/10 bg-[#10100f] transition-colors duration-300 group-hover:border-[#ece6d8]/40">
               <img
                 src={cover(p)}
                 alt={p.name}
