@@ -1,5 +1,6 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Cormorant_Garamond, Inter } from 'next/font/google'
 
 const display = Cormorant_Garamond({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--font-display' })
@@ -84,6 +85,7 @@ type Item = {
   note?: string
   groups?: Group[]
   blocks?: Block[]
+  facts?: [string, string][]
   video?: string | null
   parts?: Item[]
 }
@@ -236,6 +238,7 @@ const PROJECTS: Item[] = [
     detail: 'An ongoing project to design a modular tendon-driven robotic forearm and hand with five servo actuators housed in the forearm and independently controlled fingers. Each long finger has three joints but a single flexion tendon, so motion is coordinated by tendon routing, joint stiffness, mechanical stops, elastic return bands, and contact with the object. This keeps the hand anthropomorphic without a motor per joint, and it makes the tendon transmission the central design problem: routing paths, PTFE guides, spool geometry, and tendon pretension determine how much force and travel actually reach the fingertip, and lost motion from tendon stretch, joint clearance, and friction has to be designed out rather than tuned around. The forearm is designed as a serviceable product, with removable servo spools, adjustable tendon pretension, accessible fasteners, replaceable tendons and joint pins, and a removable electronics cover. Control runs on an ESP32 driving a PCA9685 PWM board from a dedicated servo supply with a shared ground, with calibrated open and closed limits per finger, rate-limited coordinated motion, and four programmed grasps: power, pinch, tripod, and hook.\n\nThe hand closes the loop with fingertip force sensing. A force-sensitive sensor in the thumb or index fingertip is filtered and calibrated against known masses, then used to detect contact and stop tendon tightening once the object is secured, so the hand adapts its grip to the object instead of crushing it. I am comparing open-loop and force-limited grasps on the same objects to measure what the feedback actually improves, and treating the sensor honestly as contact and grip feedback rather than a precision force gauge unless the calibration supports more.\n\nTo back the design with data, I am also building a compact joint characterization rig: a printed test jig with an interchangeable servo mount, a printed output arm, an adjustable mechanical load, and an AS5600 magnetic angle sensor reading the true output angle. An automated sweep commands positions in fixed increments in both directions and logs commanded versus measured angle to CSV for analysis in Python. The rig is used to quantify backlash, positioning error, step response, and repeatability of the actuators before they are committed to the hand, so actuator and transmission decisions are backed by measurements rather than assumptions.\n\nThe hand is being validated through iterative prototyping, grasp testing, and transmission-performance evaluation, with FEA on load-bearing components. Design targets include a closing time under 2 seconds, holding a 250 g object for 10 seconds, at least 80% success over 20 grasp attempts on three objects, 20 consecutive open-close cycles, and a tendon replacement time under 10 minutes. Measured results, CAD renders, and test footage will be added here as testing progresses.',
     imgs: ['/images/finger.jpeg', '/images/finger1.png', '/images/finger2.png'],
     captions: ['', 'v1 · Pointer finger', 'v1 · Hand assembly (in progress)'],
+    facts: [['5', 'Servo actuators'], ['< 2 s', 'Target closing time'], ['250 g', 'Target hold, 10 s']],
   },
   {
     id: 'eoat', name: 'Die Casting EOAT',
@@ -245,6 +248,7 @@ const PROJECTS: Item[] = [
     imgs: [],
     note: 'For privacy reasons, photos of the customers\' parts being clamped can\'t be shown, so these galleries show the tooling only.',
     groups: EOAT_GROUPS,
+    facts: [['5', 'EOATs, one per part'], ['1,000+ lb', 'Clamping force'], ['10–15 lb', 'Saved per tool']],
   },
   {
     id: 'reject', name: 'Reject Slide Conveyor',
@@ -254,6 +258,7 @@ const PROJECTS: Item[] = [
     imgs: [],
     note: 'For privacy reasons, the customers\' parts can\'t be shown, so the images here show the slide, frame and tooling only.',
     blocks: REJECT_BLOCKS,
+    facts: [['4', 'Conveyors fed'], ['3', 'EOAT grippers'], ['4 cycles', 'To a balanced count']],
   },
   {
     id: 'vex', name: 'Autonomous VEX Retrieval Bot',
@@ -262,6 +267,7 @@ const PROJECTS: Item[] = [
     detail: 'Led the mechanical design of an autonomous retrieval robot built to acquire and place objects under tight time and performance constraints. The architecture was driven by a torque-versus-speed trade-off: I sized the drivetrain and elevator gear ratios against motor stall torque, target travel speed, and the lifted payload, then laid out the torque transmission path so loads went through supported shafts rather than cantilevered members. The custom chassis was iterated for stiffness-to-weight, with material removed from low-stress regions and kept around motor mounts, bearing supports, and the elevator column, achieving a 15% mass reduction without measurable loss of rigidity. Weight distribution and centre of gravity were tuned to keep traction consistent and prevent tipping during elevator extension. Over 8 custom components were designed in CAD, with hole patterns and shaft clearances toleranced for repeatable assembly and low-friction rotation. On the controls side, PID loops and sensor fusion closed the loop on motion, giving 98% turn accuracy and 92% retrieval success across repeated trials, and mechanical backlash and chassis flex were treated as controls-relevant error sources rather than tuned around.',
     imgs: ['/images/vex-01.jpg', '/images/vex-02.jpeg', '/images/vex-03.jpeg', '/images/vex-04.jpg', '/images/vex-05.jpg', '/images/vex-06.jpg', '/images/vex-07.jpg', '/images/vex-08.jpg', '/images/vex-09.jpg'],
     video: 'https://www.youtube.com/embed/U5MgGNN_4Jk?si=gar5LqpS8Pg7ZvK1',
+    facts: [['15%', 'Mass reduction'], ['98%', 'Turn accuracy'], ['92%', 'Retrieval success']],
   },
   {
     id: 'cart', name: 'Reverse Engineered Regress Cart',
@@ -270,6 +276,7 @@ const PROJECTS: Item[] = [
     detail: 'Reverse engineered a 100+ kg production cart in active use and redesigned it around DFMA to cut part count, assembly time, and fabrication cost. I measured the existing unit and rebuilt it in SolidWorks, then ran multiple revisions focused on load path, joint design, and ease of assembly. The redesign used waterjet-cut plate with self-locating tab-and-slot features, so parts register to each other during assembly and reduce reliance on fixturing and operator judgment. I accounted for waterjet kerf and edge taper when setting hole and slot tolerances, and called out critical datums and fits in GD&T manufacturing drawings so the machinists could produce parts that assembled first time. Fastener selection and joint layout were chosen to keep the structure serviceable. Ergonomics were treated as a design requirement: handle height and placement, wheel layout, and access points were set around technician use. I worked directly with the machine shop on nesting, material, and fabrication sequence, producing a cart with fewer parts, faster assembly, and structural integrity under industrial loading.',
     imgs: ['/images/cart-01.jpg', '/images/cart-02.jpg', '/images/cart-03.png', '/images/cart-04.jpg'],
     video: 'https://www.youtube.com/embed/2CA7vmuQ3vw',
+    facts: [['100+ kg', 'Cart redesigned']],
   },
   {
     id: 'gauge', name: 'Runout Gauge',
@@ -278,6 +285,7 @@ const PROJECTS: Item[] = [
     detail: 'Designed an in-process runout gauge for the Linamar shop floor to replace a slower, less repeatable inspection method. The first concept rotated the part directly on a gear surface, which introduced surface-induced vibration and inconsistent readings. I redesigned it around a bearing-supported puck and housing, isolating rotation from the gear geometry and giving a smooth, repeatable datum axis. Roughly 8 custom components (housing, alignment features, bearing interfaces) were developed with the measurement chain in mind: bearing seat concentricity, datum alignment, and fit selection were controlled so the gauge\'s own error stayed a small fraction of the part tolerance it had to inspect. I prototyped in FDM to validate fit, ergonomics, and function cheaply before committing to metal, then machined the final version in aluminum for durability and dimensional stability on the floor, working with tool room machinists on manufacturability and achievable tolerances. Repeatability was verified by benchmarking against CMM data, and the gauge was deployed into live production, improving inspection reliability and cutting per-part inspection time.',
     imgs: ['/images/runout-01.jpeg', '/images/runout-02.jpeg', '/images/runout-03.jpg', '/images/runout-04.jpg', '/images/runout-05.jpg', '/images/runout-06.jpeg', '/images/runout-07.jpeg'],
     video: 'https://www.youtube.com/embed/CsTB8vzFzGU',
+    facts: [['~8', 'Custom components'], ['Live', 'Deployed in production']],
   },
   {
     id: 'stairs', name: 'Welded Stairs',
@@ -285,6 +293,7 @@ const PROJECTS: Item[] = [
     meta: 'SolidWorks Weldments · FEA · Structural analysis · Weld design · Load path · Proof testing · Fabrication drawings',
     detail: 'Designed a welded steel stair and platform system to give safe, ergonomic access to an industrial production line. I developed straight, L-shaped, and platform-based configurations in SolidWorks using weldment and sheet metal tools, comparing them on footprint, access, and material usage. The structural layout was done from first principles: stringer geometry, tread bracket spacing, and platform supports were sized by tracing the load path from tread to stringer to base, with attention to bending in the stringers and weld joint loading. Rise, run, and tread geometry were set for comfortable, repeatable stepping. I produced fabrication drawings with weld callouts, cut lists, and dimensioned assembly views, and coordinated with the weldment team on joint preparation, sequencing, and distortion control so the finished structure matched the model. The completed structure was physically load-tested above expected service conditions to validate it, then primed and painted for long-term corrosion protection in a plant environment.',
     imgs: ['/images/stairs-01.jpg', '/images/stairs-02.jpg', '/images/stairs-03.jpg', '/images/stairs-04.jpg', '/images/stairs-05.jpg', '/images/stairs-06.jpg', '/images/stairs-07.jpg', '/images/stairs-08.jpg', '/images/stairs-09.jpg', '/images/stairs-10.jpg', '/images/stairs-11.jpg'],
+    facts: [['3', 'Layouts compared']],
   },
   {
     id: 'parts', name: 'Printed & Machined Parts',
@@ -292,6 +301,7 @@ const PROJECTS: Item[] = [
     meta: 'SolidWorks · DFMA · Material selection · FDM · Manual mill & lathe · Fits & tolerances · Reverse engineering',
     detail: 'A collection of fixtures, holders, and replacement components designed and made on the Linamar shop floor, each driven by a real production problem such as scrap, downtime, lost tooling, or operator handling. Material choice was part of each design: ABS where part temperatures required heat resistance, carbon fibre PLA and PETG where stiffness, wear, and durability mattered, Delrin for low-friction part handling, aluminum and copper for machined and weld-process components, and heat-treated 4140 steel where wear resistance was needed. Process selection followed the same logic: FDM for fast iteration and low-volume organizers, manual mill and lathe for functional hardware, with tolerances and fits chosen per part for press, snug, or clearance behaviour. Several parts were reverse engineered from failed or undocumented components to restore production quickly.',
     imgs: ['/images/prints/tempsensor-01.jpg'], parts: PARTS,
+    facts: [['12', 'Parts designed and made']],
   },
 ]
 
@@ -307,6 +317,18 @@ const COVERS: Record<string, string> = {
   parts: '/images/prints/tempsensor-01.jpg',
 }
 const cover = (p: Item) => COVERS[p.id] ?? p.imgs[0]
+
+// One-line result shown under each project tile on the Projects page.
+const TAGS: Record<string, string> = {
+  tendon: 'Five-actuator tendon-driven hand with fingertip force feedback',
+  eoat: 'Five pneumatic clamping tools · 1,000+ lb clamp force · 10–15 lb saved each',
+  reject: 'Slide feeding rejects onto four conveyors with a balanced 3-2-1 drop pattern',
+  vex: '15% lighter · 98% turn accuracy · 92% retrieval success',
+  cart: '100+ kg cart rebuilt for manufacture with DFMA and waterjet',
+  gauge: 'CMM-validated runout gauge, deployed to production',
+  stairs: 'Welded access structure, proof-loaded above design load',
+  parts: '12 shop-floor fixtures, holders and rapid replacements',
+}
 
 const TOOLKIT = 'SolidWorks (Weldments, Sheet Metal, PDM, FEA), Fusion 360, Onshape, AutoCAD, Inventor, GD&T, DFMA, Machining, FDM/SLA, Fixture Design, Python, MATLAB, C/C++ (ESP32), Linux, Git, STM32, ROS'
 const INTERESTS = 'Robotics, rocketry, manufacturing, triathlon, golf, lifting, photography'
@@ -338,6 +360,16 @@ const RACING = [
 
 type Section = 'home' | 'about' | 'projects' | 'training'
 
+// The page address (the part after #) decides what is shown, so the browser Back button works and every project
+// has a link you can send: yoursite.com/#projects/eoat
+type Route = { section: Section; project?: string; part?: string }
+const SECTIONS: string[] = ['home', 'about', 'projects', 'training']
+const parse = (hash: string): Route => {
+  const [s = '', project, part] = hash.replace(/^#/, '').split('/')
+  if (!SECTIONS.includes(s) || s === 'home') return { section: 'home' }
+  return s === 'projects' ? { section: 'projects', project, part } : { section: s as Section }
+}
+
 /* ─── SMALL PIECES ──────────────────────────────────────────── */
 
 const muted = 'text-[#8f897a]'
@@ -352,19 +384,93 @@ function Back({ label, onClick }: { label: string; onClick: () => void }) {
   )
 }
 
+function useSwipe(step: (d: number) => void) {
+  const [x0, setX0] = useState<number | null>(null)
+  return {
+    onTouchStart: (e: React.TouchEvent) => setX0(e.touches[0].clientX),
+    onTouchEnd: (e: React.TouchEvent) => {
+      if (x0 === null) return
+      const dx = e.changedTouches[0].clientX - x0
+      if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1)
+      setX0(null)
+    },
+  }
+}
+
+function Lightbox({ imgs, i, setI, alt, captions, onClose }: {
+  imgs: string[]; i: number; setI: React.Dispatch<React.SetStateAction<number>>; alt: string; captions?: string[]; onClose: () => void
+}) {
+  const n = imgs.length
+  const step = (d: number) => setI(c => (c + d + n) % n)
+  const swipe = useSwipe(step)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+      else if (e.key === 'ArrowLeft') setI(c => (c - 1 + n) % n)
+      else if (e.key === 'ArrowRight') setI(c => (c + 1) % n)
+    }
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [n])
+  const caption = captions?.[i]
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={alt}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0a0a09]/95 px-4"
+      onClick={onClose}
+      {...swipe}
+    >
+      <button type="button" onClick={onClose} className={`absolute right-5 top-5 text-[13px] transition-colors hover:text-[#ece6d8] ${muted}`} style={S}>Close ✕</button>
+      <img
+        src={imgs[i]}
+        alt={caption || `${alt} ${i + 1}`}
+        draggable={false}
+        onClick={e => e.stopPropagation()}
+        className="max-h-[78vh] max-w-full select-none rounded-xl border border-[#ece6d8]/10 object-contain"
+      />
+      {caption && <p className={`mt-4 text-[12px] ${muted}`} style={S}>{caption}</p>}
+      {n > 1 && (
+        <div onClick={e => e.stopPropagation()} className={`mt-4 flex w-full max-w-[360px] items-center justify-between text-[12px] ${muted}`} style={S}>
+          <button type="button" onClick={() => step(-1)} className="transition-colors hover:text-[#ece6d8]">← Prev</button>
+          <span>{i + 1} / {n}</span>
+          <button type="button" onClick={() => step(1)} className="transition-colors hover:text-[#ece6d8]">Next →</button>
+        </div>
+      )}
+    </div>,
+    document.body,
+  )
+}
+
 function Gallery({ imgs, alt, captions }: { imgs: string[]; alt: string; captions?: string[] }) {
   const [i, setI] = useState(0)
   const [bad, setBad] = useState<Set<string>>(new Set())
-  if (!imgs.length) return null
+  const [open, setOpen] = useState(false)
   const n = imgs.length
   const step = (d: number) => setI(c => (c + d + n) % n)
+  const swipe = useSwipe(step)
+  if (!n) return null
   const caption = captions?.[i]
-  // The frame is invisible and has a fixed shape so the page never changes height when the photo changes; the outline is on the photo itself so it hugs the image exactly. The current photo and
-  // its neighbours stay mounted, so switching is a crossfade between photos that are already loaded.
+  // The frame is invisible and has a fixed shape so the page never changes height when the photo changes; the outline is on the photo itself so it hugs the image exactly.
+  // The current photo and its neighbours stay mounted, so switching is a crossfade between photos that are already loaded.
   const near = new Set([i, (i + 1) % n, (i - 1 + n) % n])
   return (
     <div className="mb-10">
-      <div className="relative aspect-[4/3] w-full">
+      <div
+        tabIndex={n > 1 ? 0 : undefined}
+        role="group"
+        aria-label={`${alt} photos`}
+        onKeyDown={e => {
+          if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1) }
+          else if (e.key === 'ArrowRight') { e.preventDefault(); step(1) }
+        }}
+        className="relative aspect-[4/3] w-full touch-pan-y rounded-xl outline-none focus-visible:ring-1 focus-visible:ring-[#ece6d8]/30"
+        {...swipe}
+      >
         {imgs.map((src, k) => {
           if (!near.has(k)) return null
           const active = k === i
@@ -379,9 +485,11 @@ function Gallery({ imgs, alt, captions }: { imgs: string[]; alt: string; caption
               src={src}
               alt={active ? (caption || `${alt} ${k + 1}`) : ''}
               aria-hidden={!active}
+              title={active ? 'Click to enlarge' : undefined}
               decoding="async"
               draggable={false}
-              className="absolute inset-0 m-auto h-auto max-h-full w-auto max-w-full select-none rounded-xl border border-[#ece6d8]/10 transition-opacity duration-300 ease-out"
+              onClick={() => { if (active) setOpen(true) }}
+              className={`absolute inset-0 m-auto h-auto max-h-full w-auto max-w-full select-none rounded-xl border border-[#ece6d8]/10 transition-opacity duration-300 ease-out ${active ? 'cursor-zoom-in' : 'pointer-events-none'}`}
               style={{ opacity: active ? 1 : 0 }}
               onError={() => setBad(prev => new Set(prev).add(src))}
             />
@@ -396,6 +504,7 @@ function Gallery({ imgs, alt, captions }: { imgs: string[]; alt: string; caption
           <button type="button" onClick={() => step(1)} className="transition-colors hover:text-[#ece6d8]">Next →</button>
         </div>
       )}
+      {open && <Lightbox imgs={imgs} i={i} setI={setI} alt={alt} captions={captions} onClose={() => setOpen(false)} />}
     </div>
   )
 }
@@ -406,6 +515,16 @@ function Detail({ item }: { item: Item }) {
       <h1 className="mb-2 text-[38px] font-light leading-[1.1] tracking-tight" style={D}>{item.name}</h1>
       {item.status && <p className={`mb-1 text-[12px] uppercase tracking-[0.16em] ${muted}`} style={S}>{item.status}</p>}
       {item.meta && <p className={`mb-10 text-[13px] ${muted}`} style={S}>{item.meta}</p>}
+      {item.facts && (
+        <div className="mb-10 grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-x-6 gap-y-5">
+          {item.facts.map(([v, l]) => (
+            <div key={l} className="border-t border-[#ece6d8]/10 pt-3">
+              <p className="text-[26px] font-light leading-none" style={D}>{v}</p>
+              <p className={`mt-2 text-[11px] ${muted}`} style={S}>{l}</p>
+            </div>
+          ))}
+        </div>
+      )}
       <Gallery key={item.id} imgs={item.imgs} alt={item.name} captions={item.captions} />
       {item.video && (
         <div className="mb-10 aspect-video">
@@ -544,16 +663,15 @@ function Narrow({ children }: { children: React.ReactNode }) {
   return <div className="mx-auto max-w-[640px]">{children}</div>
 }
 
-function Projects({ go }: { go: (s: Section) => void }) {
-  const [project, setProject] = useState<Item | null>(null)
-  const [part, setPart] = useState<Item | null>(null)
-  const top = () => window.scrollTo({ top: 0 })
+function Projects({ go, route, nav }: { go: (s: Section) => void; route: Route; nav: (path: string) => void }) {
+  const project = PROJECTS.find(p => p.id === route.project) ?? null
+  const part = project?.parts?.find(p => p.id === route.part) ?? null
 
   // Level 3: a single part
   if (project && part) {
     return (
       <Narrow>
-        <Back label={project.name} onClick={() => { setPart(null); top() }} />
+        <Back label={project.name} onClick={() => nav(`projects/${project.id}`)} />
         <Detail item={part} />
       </Narrow>
     )
@@ -565,13 +683,23 @@ function Projects({ go }: { go: (s: Section) => void }) {
       return (
         <Narrow>
           <div className="fade">
-            <Back label="Projects" onClick={() => { setProject(null); top() }} />
+            <Back label="Projects" onClick={() => nav('projects')} />
             <h1 className="mb-4 text-[38px] font-light leading-[1.1] tracking-tight" style={D}>{project.name}</h1>
             {project.meta && <p className={`mb-6 text-[13px] ${muted}`} style={S}>{project.meta}</p>}
+            {project.facts && (
+              <div className="mb-8 grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-x-6 gap-y-5">
+                {project.facts.map(([v, l]) => (
+                  <div key={l} className="border-t border-[#ece6d8]/10 pt-3">
+                    <p className="text-[26px] font-light leading-none" style={D}>{v}</p>
+                    <p className={`mt-2 text-[11px] ${muted}`} style={S}>{l}</p>
+                  </div>
+                ))}
+              </div>
+            )}
             <p className="mb-14 max-w-[520px] text-[14px] font-light leading-[1.8] text-[#c9c3b4]" style={S}>{project.detail}</p>
             <div className="grid grid-cols-2 gap-x-5 gap-y-9">
               {project.parts.map(p => (
-                <button key={p.id} onClick={() => { setPart(p); top() }} className="group self-start text-left">
+                <button key={p.id} onClick={() => nav(`projects/${project.id}/${p.id}`)} className="group self-start text-left">
                   <div className="mb-3 aspect-square overflow-hidden rounded-xl border border-[#ece6d8]/10 bg-[#10100f] transition-colors duration-300 group-hover:border-[#ece6d8]/40">
                     <img
                       src={p.imgs[0]}
@@ -592,7 +720,7 @@ function Projects({ go }: { go: (s: Section) => void }) {
     }
     return (
       <Narrow>
-        <Back label="Projects" onClick={() => { setProject(null); top() }} />
+        <Back label="Projects" onClick={() => nav('projects')} />
         <Detail item={project} />
       </Narrow>
     )
@@ -605,7 +733,7 @@ function Projects({ go }: { go: (s: Section) => void }) {
       <h1 className="mb-12 text-[38px] font-light leading-[1.1] tracking-tight" style={D}>Projects</h1>
       <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3">
         {PROJECTS.map(p => (
-          <button key={p.id} onClick={() => { setProject(p); top() }} className="group self-start text-left">
+          <button key={p.id} onClick={() => nav(`projects/${p.id}`)} className="group self-start text-left">
             <div className="mb-3 aspect-square overflow-hidden rounded-xl border border-[#ece6d8]/10 bg-[#10100f] transition-colors duration-300 group-hover:border-[#ece6d8]/40">
               <img
                 src={cover(p)}
@@ -616,7 +744,8 @@ function Projects({ go }: { go: (s: Section) => void }) {
               />
             </div>
             <p className="text-[18px] font-normal leading-tight" style={D}>{p.name}</p>
-            {p.status && <p className={`mt-0.5 text-[11px] uppercase tracking-[0.14em] ${muted}`} style={S}>{p.status.split(' · ')[0]}</p>}
+            {p.status && <p className={`mt-1 text-[11px] uppercase tracking-[0.14em] ${muted}`} style={S}>{p.status.split(' · ')[0]}</p>}
+            <p className={`mt-1 text-[12px] font-light leading-snug ${muted}`} style={S}>{TAGS[p.id] ?? p.line}</p>
           </button>
         ))}
       </div>
@@ -722,8 +851,28 @@ function Training({ go }: { go: (s: Section) => void }) {
 /* ─── ROOT ──────────────────────────────────────────────────── */
 
 export default function Portfolio() {
-  const [section, setSection] = useState<Section>('home')
-  const go = (s: Section) => { setSection(s); window.scrollTo({ top: 0 }) }
+  const [route, setRoute] = useState<Route>({ section: 'home' })
+  const [ready, setReady] = useState(false)
+
+  // Read the address on load (so a shared link opens the right page) and follow the Back / Forward buttons.
+  useEffect(() => {
+    const sync = () => setRoute(parse(window.location.hash))
+    sync()
+    setReady(true)
+    window.addEventListener('popstate', sync)
+    window.addEventListener('hashchange', sync)
+    return () => {
+      window.removeEventListener('popstate', sync)
+      window.removeEventListener('hashchange', sync)
+    }
+  }, [])
+
+  const nav = (path: string) => {
+    window.history.pushState(null, '', path ? `#${path}` : window.location.pathname + window.location.search)
+    setRoute(parse(path))
+    window.scrollTo({ top: 0 })
+  }
+  const go = (s: Section) => nav(s === 'home' ? '' : s)
 
   return (
     <div className={`${display.variable} ${sans.variable} min-h-screen bg-[#0a0a09] text-[#ece6d8] antialiased`}>
@@ -734,10 +883,10 @@ export default function Portfolio() {
       `}</style>
       <main className="relative z-10 mx-auto flex min-h-screen max-w-[960px] flex-col px-6 pb-12 pt-24 md:pt-32">
         <div className="flex-1">
-          {section === 'home' && <Narrow><Home key="home" go={go} /></Narrow>}
-          {section === 'about' && <Narrow><About key="about" go={go} /></Narrow>}
-          {section === 'projects' && <Projects key="projects" go={go} />}
-          {section === 'training' && <Narrow><Training key="training" go={go} /></Narrow>}
+          {ready && route.section === 'home' && <Narrow><Home key="home" go={go} /></Narrow>}
+          {ready && route.section === 'about' && <Narrow><About key="about" go={go} /></Narrow>}
+          {ready && route.section === 'projects' && <Projects key="projects" go={go} route={route} nav={nav} />}
+          {ready && route.section === 'training' && <Narrow><Training key="training" go={go} /></Narrow>}
         </div>
         <footer className={`mt-24 text-[11px] font-light ${muted}`} style={S}>© 2026 Arjun Dindigal</footer>
       </main>
