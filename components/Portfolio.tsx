@@ -8,12 +8,23 @@ const sans = Zen_Kaku_Gothic_New({ subsets: ['latin'], weight: ['300', '400', '5
 
 const D = { fontFamily: "var(--font-display), 'Yu Mincho', 'Hiragino Mincho ProN', Georgia, serif" }
 const S = { fontFamily: 'var(--font-sans), system-ui, sans-serif' }
+const ZH = { fontFamily: "'Noto Serif SC', 'Songti SC', 'Yu Mincho', 'Hiragino Mincho ProN', 'SimSun', serif" }
 
 /* ─── DATA ──────────────────────────────────────────────────── */
 
 const EMAIL = 'adindiga@uwaterloo.ca'
 const LINKEDIN = 'https://www.linkedin.com/in/arjundindigal'
 const RESUME = '/Arjun%20Dindigal.pdf'
+
+// The quote under your name on the home page. Change the text or the name here.
+// 'original' is optional text in the original language shown large above the English (delete the line for none).
+// 'highlight' is the part shown in red. It must be exact words from the text (or leave it empty for none).
+const QUOTE = {
+  original: '勝人者有力，自勝者強',
+  text: 'He who overcomes others is strong; he who overcomes himself is mighty.',
+  highlight: 'he who overcomes himself is mighty',
+  by: 'Laozi · Tao Te Ching, ch. 33 · trans. Legge',
+}
 
 type Experience = { id: string; company: string; role: string; year: string; date: string; location: string; bullets: string[] }
 
@@ -606,11 +617,31 @@ function Home({ go }: { go: (s: Section) => void }) {
         <h1 className="text-[56px] font-light leading-none tracking-[0.01em] md:text-[68px]" style={D}>Arjun Dindigal</h1>
         <span className="mt-2 hidden sm:block"><Seal /></span>
       </div>
-      <div className="mb-24 space-y-1 text-[15px] font-light" style={S}>
+      <div className="mb-12 space-y-1 text-[15px] font-light" style={S}>
         <p>Mechatronics Engineering</p>
         <p>University of Waterloo</p>
         <p className={muted}>Seeking summer 2027 opportunities</p>
       </div>
+      <figure className="mb-24 border-l border-[#c8503f]/70 pl-5 md:pl-6">
+        {QUOTE.original && (
+          <p lang="zh" className="mb-4 text-[28px] font-normal leading-[1.3] tracking-[0.14em] text-[#e8e4dc] md:text-[38px]" style={ZH}>{QUOTE.original}</p>
+        )}
+        <blockquote
+          className={`font-normal tracking-[0.01em] ${QUOTE.original ? 'text-[18px] leading-[1.55] text-[#b9b5ac] md:text-[21px]' : 'text-[24px] leading-[1.35] text-[#e8e4dc] md:text-[31px]'}`}
+          style={D}
+        >
+          &ldquo;
+          {QUOTE.highlight && QUOTE.text.includes(QUOTE.highlight)
+            ? QUOTE.text.split(QUOTE.highlight).flatMap((part, i, arr) =>
+                i < arr.length - 1
+                  ? [part, <span key={i} style={{ color: '#c8503f' }}>{QUOTE.highlight}</span>]
+                  : [part],
+              )
+            : QUOTE.text}
+          &rdquo;
+        </blockquote>
+        <figcaption className={`mt-4 text-[11px] uppercase tracking-[0.18em] ${muted}`} style={S}>{QUOTE.by}</figcaption>
+      </figure>
 
       <div className="mb-24">
         {EXPERIENCES.map(e => {
