@@ -1,12 +1,12 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Cormorant_Garamond, Inter } from 'next/font/google'
+import { Shippori_Mincho, Zen_Kaku_Gothic_New } from 'next/font/google'
 
-const display = Cormorant_Garamond({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--font-display' })
-const sans = Inter({ subsets: ['latin'], weight: ['300', '400'], variable: '--font-sans' })
+const display = Shippori_Mincho({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-display' })
+const sans = Zen_Kaku_Gothic_New({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--font-sans' })
 
-const D = { fontFamily: 'var(--font-display), Georgia, serif' }
+const D = { fontFamily: "var(--font-display), 'Yu Mincho', 'Hiragino Mincho ProN', Georgia, serif" }
 const S = { fontFamily: 'var(--font-sans), system-ui, sans-serif' }
 
 /* ─── DATA ──────────────────────────────────────────────────── */
@@ -372,13 +372,43 @@ const parse = (hash: string): Route => {
 
 /* ─── SMALL PIECES ──────────────────────────────────────────── */
 
-const muted = 'text-[#8f897a]'
-const boxCls = 'rounded-xl border border-[#ece6d8]/20 px-4 py-2 transition-colors duration-200 hover:border-[#ece6d8]/60 hover:bg-[#ece6d8]/[0.05]'
-const linkCls = 'underline decoration-[#ece6d8]/15 underline-offset-[5px] transition-colors duration-200 hover:decoration-[#ece6d8]/60'
+const muted = 'text-[#86837b]'
+const boxCls = 'rounded-xl border border-[#e8e4dc]/20 px-4 py-2 transition-colors duration-200 hover:border-[#e8e4dc]/55 hover:bg-[#e8e4dc]/[0.05]'
+const linkCls = 'underline decoration-[#e8e4dc]/20 underline-offset-[5px] transition-colors duration-200 hover:decoration-[#e8e4dc]/70'
+
+// A small red seal (hanko) in the Japanese signature-stamp style. Change the character to anything you like.
+function Seal({ size = 28 }: { size?: number }) {
+  return (
+    <span
+      aria-hidden
+      className="inline-flex flex-shrink-0 select-none items-center justify-center rounded-[3px] leading-none text-[#050505]"
+      style={{ width: size, height: size, fontSize: size * 0.62, background: '#c8503f', fontFamily: "var(--font-display), 'Yu Mincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif" }}
+    >
+      匠
+    </span>
+  )
+}
+
+function Dot() {
+  return <span aria-hidden className="mr-2 inline-block h-[5px] w-[5px] rounded-full align-middle" style={{ background: '#c8503f' }} />
+}
+
+// A faint, slowly turning ensō (open brush circle) behind the page.
+function Enso() {
+  const mask = 'conic-gradient(from 30deg, transparent 0deg, transparent 24deg, #000 80deg, #000 360deg)'
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-screen overflow-hidden">
+      <div
+        className="enso absolute -right-44 top-20 h-[460px] w-[460px] rounded-full border-[1.5px] border-[#e8e4dc]/[0.07] md:-right-20"
+        style={{ WebkitMaskImage: mask, maskImage: mask }}
+      />
+    </div>
+  )
+}
 
 function Back({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className={`mb-16 text-[13px] transition-colors duration-200 hover:text-[#ece6d8] ${muted}`} style={S}>
+    <button onClick={onClick} className={`mb-16 text-[13px] transition-colors duration-200 hover:text-[#e8e4dc] ${muted}`} style={S}>
       ← {label}
     </button>
   )
@@ -421,24 +451,24 @@ function Lightbox({ imgs, i, setI, alt, captions, onClose }: {
       role="dialog"
       aria-modal="true"
       aria-label={alt}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0a0a09]/95 px-4"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#050505]/95 px-4"
       onClick={onClose}
       {...swipe}
     >
-      <button type="button" onClick={onClose} className={`absolute right-5 top-5 text-[13px] transition-colors hover:text-[#ece6d8] ${muted}`} style={S}>Close ✕</button>
+      <button type="button" onClick={onClose} className={`absolute right-5 top-5 text-[13px] transition-colors hover:text-[#e8e4dc] ${muted}`} style={S}>Close ✕</button>
       <img
         src={imgs[i]}
         alt={caption || `${alt} ${i + 1}`}
         draggable={false}
         onClick={e => e.stopPropagation()}
-        className="max-h-[78vh] max-w-full select-none rounded-xl border border-[#ece6d8]/10 object-contain"
+        className="max-h-[78vh] max-w-full select-none rounded-xl border border-[#e8e4dc]/10 object-contain"
       />
       {caption && <p className={`mt-4 text-[12px] ${muted}`} style={S}>{caption}</p>}
       {n > 1 && (
         <div onClick={e => e.stopPropagation()} className={`mt-4 flex w-full max-w-[360px] items-center justify-between text-[12px] ${muted}`} style={S}>
-          <button type="button" onClick={() => step(-1)} className="transition-colors hover:text-[#ece6d8]">← Prev</button>
+          <button type="button" onClick={() => step(-1)} className="transition-colors hover:text-[#e8e4dc]">← Prev</button>
           <span>{i + 1} / {n}</span>
-          <button type="button" onClick={() => step(1)} className="transition-colors hover:text-[#ece6d8]">Next →</button>
+          <button type="button" onClick={() => step(1)} className="transition-colors hover:text-[#e8e4dc]">Next →</button>
         </div>
       )}
     </div>,
@@ -468,7 +498,7 @@ function Gallery({ imgs, alt, captions }: { imgs: string[]; alt: string; caption
           if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1) }
           else if (e.key === 'ArrowRight') { e.preventDefault(); step(1) }
         }}
-        className="relative aspect-[4/3] w-full touch-pan-y rounded-xl outline-none focus-visible:ring-1 focus-visible:ring-[#ece6d8]/30"
+        className="relative aspect-[4/3] w-full touch-pan-y rounded-xl outline-none focus-visible:ring-1 focus-visible:ring-[#c8503f]/60"
         {...swipe}
       >
         {imgs.map((src, k) => {
@@ -476,7 +506,7 @@ function Gallery({ imgs, alt, captions }: { imgs: string[]; alt: string; caption
           const active = k === i
           if (bad.has(src)) {
             return active ? (
-              <div key={k} className={`absolute inset-0 flex items-center justify-center rounded-xl border border-[#ece6d8]/10 text-[12px] ${muted}`} style={S}>Photo not found</div>
+              <div key={k} className={`absolute inset-0 flex items-center justify-center rounded-xl border border-[#e8e4dc]/10 text-[12px] ${muted}`} style={S}>Photo not found</div>
             ) : null
           }
           return (
@@ -489,7 +519,7 @@ function Gallery({ imgs, alt, captions }: { imgs: string[]; alt: string; caption
               decoding="async"
               draggable={false}
               onClick={() => { if (active) setOpen(true) }}
-              className={`absolute inset-0 m-auto h-auto max-h-full w-auto max-w-full select-none rounded-xl border border-[#ece6d8]/10 transition-opacity duration-300 ease-out ${active ? 'cursor-zoom-in' : 'pointer-events-none'}`}
+              className={`absolute inset-0 m-auto h-auto max-h-full w-auto max-w-full select-none rounded-xl border border-[#e8e4dc]/10 transition-opacity duration-300 ease-out ${active ? 'cursor-zoom-in' : 'pointer-events-none'}`}
               style={{ opacity: active ? 1 : 0 }}
               onError={() => setBad(prev => new Set(prev).add(src))}
             />
@@ -499,9 +529,9 @@ function Gallery({ imgs, alt, captions }: { imgs: string[]; alt: string; caption
       {captions && <p className={`mt-3 min-h-[18px] text-[12px] ${muted}`} style={S}>{caption}</p>}
       {n > 1 && (
         <div className={`mt-3 flex items-center justify-between text-[12px] ${muted}`} style={S}>
-          <button type="button" onClick={() => step(-1)} className="transition-colors hover:text-[#ece6d8]">← Prev</button>
+          <button type="button" onClick={() => step(-1)} className="transition-colors hover:text-[#e8e4dc]">← Prev</button>
           <span>{i + 1} / {n}</span>
-          <button type="button" onClick={() => step(1)} className="transition-colors hover:text-[#ece6d8]">Next →</button>
+          <button type="button" onClick={() => step(1)} className="transition-colors hover:text-[#e8e4dc]">Next →</button>
         </div>
       )}
       {open && <Lightbox imgs={imgs} i={i} setI={setI} alt={alt} captions={captions} onClose={() => setOpen(false)} />}
@@ -512,13 +542,13 @@ function Gallery({ imgs, alt, captions }: { imgs: string[]; alt: string; caption
 function Detail({ item }: { item: Item }) {
   return (
     <div className="fade">
-      <h1 className="mb-2 text-[38px] font-light leading-[1.1] tracking-tight" style={D}>{item.name}</h1>
-      {item.status && <p className={`mb-1 text-[12px] uppercase tracking-[0.16em] ${muted}`} style={S}>{item.status}</p>}
+      <h1 className="mb-2 text-[38px] font-light leading-[1.1] tracking-[0.01em]" style={D}>{item.name}</h1>
+      {item.status && <p className={`mb-1 text-[12px] uppercase tracking-[0.16em] ${muted}`} style={S}><Dot />{item.status}</p>}
       {item.meta && <p className={`mb-10 text-[13px] ${muted}`} style={S}>{item.meta}</p>}
       {item.facts && (
         <div className="mb-10 grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-x-6 gap-y-5">
           {item.facts.map(([v, l]) => (
-            <div key={l} className="border-t border-[#ece6d8]/10 pt-3">
+            <div key={l} className="border-t border-[#e8e4dc]/10 pt-3">
               <p className="text-[26px] font-light leading-none" style={D}>{v}</p>
               <p className={`mt-2 text-[11px] ${muted}`} style={S}>{l}</p>
             </div>
@@ -538,7 +568,7 @@ function Detail({ item }: { item: Item }) {
           />
         </div>
       )}
-      <p className="whitespace-pre-line text-[14px] font-light leading-[1.8] text-[#c9c3b4]" style={S}>{item.detail}</p>
+      <p className="whitespace-pre-line text-[14px] font-light leading-[1.8] text-[#b9b5ac]" style={S}>{item.detail}</p>
       {item.groups && (
         <div className="mt-14">
           {item.note && <p className={`mb-8 text-[12px] italic ${muted}`} style={S}>{item.note}</p>}
@@ -557,7 +587,7 @@ function Detail({ item }: { item: Item }) {
             <section key={b.title} className="mb-16">
               <h2 className="mb-5 text-[24px] font-normal leading-tight" style={D}>{b.title}</h2>
               <Gallery imgs={b.imgs} alt={b.title} captions={b.captions} />
-              <p className="whitespace-pre-line text-[14px] font-light leading-[1.8] text-[#c9c3b4]" style={S}>{b.text}</p>
+              <p className="whitespace-pre-line text-[14px] font-light leading-[1.8] text-[#b9b5ac]" style={S}>{b.text}</p>
             </section>
           ))}
         </div>
@@ -572,7 +602,10 @@ function Home({ go }: { go: (s: Section) => void }) {
   const [open, setOpen] = useState<string | null>(null)
   return (
     <div className="fade">
-      <h1 className="mb-6 text-[56px] font-light leading-none tracking-tight md:text-[68px]" style={D}>Arjun Dindigal</h1>
+      <div className="mb-6 flex items-start justify-between gap-6">
+        <h1 className="text-[56px] font-light leading-none tracking-[0.01em] md:text-[68px]" style={D}>Arjun Dindigal</h1>
+        <span className="mt-2 hidden sm:block"><Seal /></span>
+      </div>
       <div className="mb-24 space-y-1 text-[15px] font-light" style={S}>
         <p>Mechatronics Engineering</p>
         <p>University of Waterloo</p>
@@ -598,7 +631,7 @@ function Home({ go }: { go: (s: Section) => void }) {
               {isOpen && (
                 <div className="fade pb-6 pt-1">
                   <p className={`mb-3 text-[12px] ${muted}`} style={S}>{e.date} · {e.location}</p>
-                  <ul className="space-y-2 text-[13px] font-light leading-[1.75] text-[#c9c3b4]" style={S}>
+                  <ul className="space-y-2 text-[13px] font-light leading-[1.75] text-[#b9b5ac]" style={S}>
                     {e.bullets.map((b, i) => <li key={i}>{b}</li>)}
                   </ul>
                 </div>
@@ -633,8 +666,8 @@ function About({ go }: { go: (s: Section) => void }) {
   return (
     <div className="fade">
       <Back label="Arjun Dindigal" onClick={() => go('home')} />
-      <h1 className="mb-10 text-[38px] font-light leading-[1.1] tracking-tight" style={D}>About</h1>
-      <div className="mb-16 space-y-5 text-[14px] font-light leading-[1.85] text-[#c9c3b4]" style={S}>
+      <h1 className="mb-10 text-[38px] font-light leading-[1.1] tracking-[0.01em]" style={D}>About</h1>
+      <div className="mb-16 space-y-5 text-[14px] font-light leading-[1.85] text-[#b9b5ac]" style={S}>
         <p>
           I&rsquo;m a Mechatronics Engineering student focused on R&amp;D in robotics systems, with interests spanning
           mechanical design, electromechanics, perception, and software. I built my foundation through self-directed
@@ -647,7 +680,7 @@ function About({ go }: { go: (s: Section) => void }) {
       </div>
       <dl className="text-[13px] font-light" style={S}>
         {rows.map(([k, v]) => (
-          <div key={k} className="flex gap-8 border-t border-[#ece6d8]/10 py-4">
+          <div key={k} className="flex gap-8 border-t border-[#e8e4dc]/10 py-4">
             <dt className={`w-20 flex-shrink-0 ${muted}`}>{k}</dt>
             <dd className="leading-relaxed">{k === 'Contact' ? <a href={`mailto:${v}`} className={linkCls}>{v}</a> : v}</dd>
           </div>
@@ -684,23 +717,23 @@ function Projects({ go, route, nav }: { go: (s: Section) => void; route: Route; 
         <Narrow>
           <div className="fade">
             <Back label="Projects" onClick={() => nav('projects')} />
-            <h1 className="mb-4 text-[38px] font-light leading-[1.1] tracking-tight" style={D}>{project.name}</h1>
+            <h1 className="mb-4 text-[38px] font-light leading-[1.1] tracking-[0.01em]" style={D}>{project.name}</h1>
             {project.meta && <p className={`mb-6 text-[13px] ${muted}`} style={S}>{project.meta}</p>}
             {project.facts && (
               <div className="mb-8 grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-x-6 gap-y-5">
                 {project.facts.map(([v, l]) => (
-                  <div key={l} className="border-t border-[#ece6d8]/10 pt-3">
+                  <div key={l} className="border-t border-[#e8e4dc]/10 pt-3">
                     <p className="text-[26px] font-light leading-none" style={D}>{v}</p>
                     <p className={`mt-2 text-[11px] ${muted}`} style={S}>{l}</p>
                   </div>
                 ))}
               </div>
             )}
-            <p className="mb-14 max-w-[520px] text-[14px] font-light leading-[1.8] text-[#c9c3b4]" style={S}>{project.detail}</p>
+            <p className="mb-14 max-w-[520px] text-[14px] font-light leading-[1.8] text-[#b9b5ac]" style={S}>{project.detail}</p>
             <div className="grid grid-cols-2 gap-x-5 gap-y-9">
               {project.parts.map(p => (
                 <button key={p.id} onClick={() => nav(`projects/${project.id}/${p.id}`)} className="group self-start text-left">
-                  <div className="mb-3 aspect-square overflow-hidden rounded-xl border border-[#ece6d8]/10 bg-[#10100f] transition-colors duration-300 group-hover:border-[#ece6d8]/40">
+                  <div className="mb-3 aspect-square overflow-hidden rounded-xl border border-[#e8e4dc]/10 bg-[#0c0c0c] transition-colors duration-300 group-hover:border-[#e8e4dc]/45">
                     <img
                       src={p.imgs[0]}
                       alt={p.name}
@@ -730,11 +763,11 @@ function Projects({ go, route, nav }: { go: (s: Section) => void; route: Route; 
   return (
     <div className="fade">
       <Back label="Arjun Dindigal" onClick={() => go('home')} />
-      <h1 className="mb-12 text-[38px] font-light leading-[1.1] tracking-tight" style={D}>Projects</h1>
+      <h1 className="mb-12 text-[38px] font-light leading-[1.1] tracking-[0.01em]" style={D}>Projects</h1>
       <div className="grid grid-cols-2 gap-x-5 gap-y-10 md:grid-cols-3">
         {PROJECTS.map(p => (
           <button key={p.id} onClick={() => nav(`projects/${p.id}`)} className="group self-start text-left">
-            <div className="mb-3 aspect-square overflow-hidden rounded-xl border border-[#ece6d8]/10 bg-[#10100f] transition-colors duration-300 group-hover:border-[#ece6d8]/40">
+            <div className="mb-3 aspect-square overflow-hidden rounded-xl border border-[#e8e4dc]/10 bg-[#0c0c0c] transition-colors duration-300 group-hover:border-[#e8e4dc]/45">
               <img
                 src={cover(p)}
                 alt={p.name}
@@ -744,7 +777,7 @@ function Projects({ go, route, nav }: { go: (s: Section) => void; route: Route; 
               />
             </div>
             <p className="text-[18px] font-normal leading-tight" style={D}>{p.name}</p>
-            {p.status && <p className={`mt-1 text-[11px] uppercase tracking-[0.14em] ${muted}`} style={S}>{p.status.split(' · ')[0]}</p>}
+            {p.status && <p className={`mt-1 text-[11px] uppercase tracking-[0.14em] ${muted}`} style={S}><Dot />{p.status.split(' · ')[0]}</p>}
             <p className={`mt-1 text-[12px] font-light leading-snug ${muted}`} style={S}>{TAGS[p.id] ?? p.line}</p>
           </button>
         ))}
@@ -773,20 +806,20 @@ function Training({ go }: { go: (s: Section) => void }) {
   return (
     <div className="fade">
       <Back label="Arjun Dindigal" onClick={() => go('home')} />
-      <h1 className="mb-5 text-[38px] font-light leading-[1.1] tracking-tight" style={D}>Training</h1>
-      <p className="mb-16 max-w-[440px] text-[14px] font-light leading-[1.85] text-[#c9c3b4]" style={S}>
+      <h1 className="mb-5 text-[38px] font-light leading-[1.1] tracking-[0.01em]" style={D}>Training</h1>
+      <p className="mb-16 max-w-[440px] text-[14px] font-light leading-[1.85] text-[#b9b5ac]" style={S}>
         Outside of engineering I&rsquo;m at the gym, on a golf course, or training for races. Constant improvement keeps my headspace level.
       </p>
 
       <Block label="Personal records">
         <div>
           {PRS.map(([k, v]) => (
-            <div key={k} className="flex items-baseline justify-between gap-6 border-t border-[#ece6d8]/10 py-4">
+            <div key={k} className="flex items-baseline justify-between gap-6 border-t border-[#e8e4dc]/10 py-4">
               <p className="text-[20px] font-normal leading-tight" style={D}>{k}</p>
               <p className="text-[20px] font-light tabular-nums" style={D}>{v}</p>
             </div>
           ))}
-          <div className="border-t border-[#ece6d8]/10 pt-4">
+          <div className="border-t border-[#e8e4dc]/10 pt-4">
             <a href={STRAVA_URL} target="_blank" rel="noreferrer" className={`text-[13px] font-light ${linkCls}`} style={S}>Full history on Strava</a>
           </div>
         </div>
@@ -795,7 +828,7 @@ function Training({ go }: { go: (s: Section) => void }) {
       <Block label="Racing">
         <div>
           {RACING.map(([name, date, tag]) => (
-            <div key={name} className="flex items-baseline justify-between gap-6 border-t border-[#ece6d8]/10 py-4">
+            <div key={name} className="flex items-baseline justify-between gap-6 border-t border-[#e8e4dc]/10 py-4">
               <div>
                 <p className="text-[20px] font-normal leading-tight" style={D}>{name}</p>
                 <p className={`text-[12px] font-light ${muted}`} style={S}>{date}</p>
@@ -809,7 +842,7 @@ function Training({ go }: { go: (s: Section) => void }) {
       <Block label="Ironman training">
         <div>
           {DISCIPLINES.map(([k, v]) => (
-            <div key={k} className="flex items-baseline justify-between gap-6 border-t border-[#ece6d8]/10 py-4">
+            <div key={k} className="flex items-baseline justify-between gap-6 border-t border-[#e8e4dc]/10 py-4">
               <p className="text-[20px] font-normal leading-tight" style={D}>{k}</p>
               <p className={`text-right text-[12px] font-light ${muted}`} style={S}>{v}</p>
             </div>
@@ -823,7 +856,7 @@ function Training({ go }: { go: (s: Section) => void }) {
             <p className={`text-[11px] ${muted}`} style={S}>Handicap</p>
             <p className="text-[64px] font-light leading-none" style={D}>8.6</p>
           </div>
-          <p className="min-w-[200px] flex-1 text-[14px] font-light leading-[1.8] text-[#c9c3b4]" style={S}>
+          <p className="min-w-[200px] flex-1 text-[14px] font-light leading-[1.8] text-[#b9b5ac]" style={S}>
             Playing consistently for two years. A good way to take the load off and compete with friends, and easily one of my favourite hobbies.
           </p>
         </div>
@@ -875,11 +908,15 @@ export default function Portfolio() {
   const go = (s: Section) => nav(s === 'home' ? '' : s)
 
   return (
-    <div className={`${display.variable} ${sans.variable} min-h-screen bg-[#0a0a09] text-[#ece6d8] antialiased`}>
+    <div className={`${display.variable} ${sans.variable} relative min-h-screen overflow-x-hidden bg-[#050505] text-[#e8e4dc] antialiased`}>
+      <Enso />
       <style>{`
         @keyframes fadeUp { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
         .fade { animation: fadeUp .5s ease both }
-        ::selection { background: #ece6d8; color: #0a0a09 }
+        @keyframes ensoSpin { to { transform: rotate(360deg) } }
+        .enso { animation: ensoSpin 240s linear infinite }
+        @media (prefers-reduced-motion: reduce) { .enso { animation: none } .fade { animation: none } }
+        ::selection { background: #c8503f; color: #050505 }
       `}</style>
       <main className="relative z-10 mx-auto flex min-h-screen max-w-[960px] flex-col px-6 pb-12 pt-24 md:pt-32">
         <div className="flex-1">
